@@ -1,0 +1,287 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ todo.title }} - TodoPro 2025</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .detail-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+        }
+        
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .priority-urgent { background: #ef4444; color: white; }
+        .priority-high { background: #f59e0b; color: white; }
+        .priority-medium { background: #6366f1; color: white; }
+        .priority-low { background: #10b981; color: white; }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-pending { background: #f3f4f6; color: #374151; }
+        .status-in_progress { background: #dbeafe; color: #1e40af; }
+        .status-completed { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        
+        .btn-modern {
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .info-section {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .comment-section {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .comment-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid #6366f1;
+        }
+        
+        .overdue {
+            border-left-color: #ef4444 !important;
+            background: #fef2f2 !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: rgba(0, 0, 0, 0.1); backdrop-filter: blur(10px);">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'todo-dashboard' %}">
+                <i class="fas fa-tasks me-2"></i>TodoPro 2025
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'todo-list' %}">
+                    <i class="fas fa-list me-1"></i>All Tasks
+                </a>
+                <a class="nav-link" href="{% url 'todo-create' %}">
+                    <i class="fas fa-plus me-1"></i>New Task
+                </a>
+                <a class="nav-link" href="{% url 'category-list' %}">
+                    <i class="fas fa-tags me-1"></i>Categories
+                </a>
+                <a class="nav-link" href="{% url 'todo-dashboard' %}">
+                    <i class="fas fa-chart-bar me-1"></i>Dashboard
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="detail-card">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center mb-2">
+                        <h1 class="h2 mb-0 me-3">{{ todo.title }}</h1>
+                        {% if todo.is_important %}
+                            <span class="badge bg-warning"><i class="fas fa-star"></i></span>
+                        {% endif %}
+                        {% if todo.is_overdue %}
+                            <span class="badge bg-danger ms-2"><i class="fas fa-exclamation-triangle"></i> Overdue</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="priority-badge priority-{{ todo.priority }}">{{ todo.get_priority_display }}</span>
+                        <span class="status-badge status-{{ todo.status }}">{{ todo.get_status_display }}</span>
+                        {% if todo.category %}
+                            <span class="badge bg-secondary">{{ todo.category.name }}</span>
+                        {% endif %}
+                        {% if todo.tags %}
+                            {% for tag in todo.get_tags_list %}
+                                <span class="badge bg-light text-dark">{{ tag }}</span>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'todo-update' todo.pk %}" class="btn btn-outline-primary btn-modern">
+                        <i class="fas fa-edit me-2"></i>Edit
+                    </a>
+                    <a href="{% url 'todo-delete' todo.pk %}" class="btn btn-outline-danger btn-modern">
+                        <i class="fas fa-trash me-2"></i>Delete
+                    </a>
+                </div>
+            </div>
+
+            <!-- Description -->
+            {% if todo.description %}
+            <div class="info-section">
+                <h5><i class="fas fa-align-left me-2"></i>Description</h5>
+                <p class="mb-0">{{ todo.description|linebreaks }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Task Details -->
+            <div class="info-section">
+                <h5><i class="fas fa-info-circle me-2"></i>Task Details</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong><i class="fas fa-calendar me-2"></i>Created:</strong> {{ todo.created_at|date:"M d, Y, g:i A" }}</p>
+                        <p><strong><i class="fas fa-clock me-2"></i>Last Updated:</strong> {{ todo.updated_at|date:"M d, Y, g:i A" }}</p>
+                        {% if todo.due_date %}
+                            <p><strong><i class="fas fa-calendar-check me-2"></i>Due Date:</strong> 
+                                {{ todo.due_date|date:"M d, Y, g:i A" }}
+                                {% if todo.days_until_due %}
+                                    <span class="badge {% if todo.days_until_due < 0 %}bg-danger{% elif todo.days_until_due <= 3 %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ todo.days_until_due }} days
+                                    </span>
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        {% if todo.completed_at %}
+                            <p><strong><i class="fas fa-check-circle me-2"></i>Completed:</strong> {{ todo.completed_at|date:"M d, Y, g:i A" }}</p>
+                        {% endif %}
+                        {% if todo.estimated_hours %}
+                            <p><strong><i class="fas fa-hourglass-half me-2"></i>Estimated Hours:</strong> {{ todo.estimated_hours }}h</p>
+                        {% endif %}
+                        <p><strong><i class="fas fa-user me-2"></i>Created by:</strong> {{ todo.user.username }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="info-section">
+                <h5><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    <button class="btn btn-success btn-modern toggle-status" data-todo-id="{{ todo.id }}">
+                        {% if todo.status == 'completed' %}
+                            <i class="fas fa-undo me-2"></i>Mark Incomplete
+                        {% else %}
+                            <i class="fas fa-check me-2"></i>Mark Complete
+                        {% endif %}
+                    </button>
+                    <a href="{% url 'todo-update' todo.pk %}" class="btn btn-primary btn-modern">
+                        <i class="fas fa-edit me-2"></i>Edit Task
+                    </a>
+                    <a href="{% url 'todo-list' %}" class="btn btn-outline-secondary btn-modern">
+                        <i class="fas fa-arrow-left me-2"></i>Back to List
+                    </a>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="comment-section">
+                <h5><i class="fas fa-comments me-2"></i>Comments</h5>
+                
+                <!-- Add Comment Form -->
+                <form method="post" action="{% url 'todo-comment' todo.pk %}" class="mb-4">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ comment_form.content }}
+                        {% if comment_form.content.errors %}
+                            <div class="text-danger small mt-1">{{ comment_form.content.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-modern">
+                        <i class="fas fa-plus me-2"></i>Add Comment
+                    </button>
+                </form>
+
+                <!-- Comments List -->
+                {% if todo.comments.all %}
+                    {% for comment in todo.comments.all %}
+                    <div class="comment-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <strong>{{ comment.user.username }}</strong>
+                                    <small class="text-muted ms-2">{{ comment.created_at|date:"M d, Y, g:i A" }}</small>
+                                </div>
+                                <p class="mb-0">{{ comment.content|linebreaks }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-comment-slash fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">No comments yet. Be the first to comment!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // Toggle todo status
+        document.querySelector('.toggle-status').addEventListener('click', function() {
+            const todoId = this.dataset.todoId;
+            fetch(`/todos/${todoId}/toggle/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
